@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ashare-score"
+version = "0.1.0"
+description = "AshareScore A-share data scoring dashboard."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "gunicorn>=22.0.0",
+  "sqlalchemy>=2.0.30",
+  "psycopg[binary]>=3.2.0",
+  "alembic>=1.13.0",
+  "pydantic-settings>=2.4.0",
+  "python-dotenv>=1.0.1",
+  "tushare>=1.4.0",
+  "pandas>=2.2.0",
+  "tenacity>=8.5.0",
+  "structlog>=24.2.0",
+  "PyJWT>=2.9.0",
+  "pwdlib[argon2]>=0.2.1",
+  "email-validator>=2.2.0",
+  "celery>=5.4.0",
+  "redis>=5.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2.0",
+  "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,136 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ashare-ai-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      APP_NAME: "${APP_NAME:-AshareScore｜A股数据评分看板}"
+      APP_DESCRIPTION: "${APP_DESCRIPTION:-专业 A股数据评分与量化指标看板，仅提供数据展示、指标计算和数值参考，不构成投资建议。}"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CORS_ORIGINS: '${CORS_ORIGINS:-["https://asharescore.cn","https://www.asharescore.cn"]}'
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ashare}:${POSTGRES_PASSWORD:-change-this-db-password}@db:5432/${POSTGRES_DB:-ashare_ai}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      TUSHARE_TOKEN: ${TUSHARE_TOKEN:?set TUSHARE_TOKEN in .env}
+      TUSHARE_TIMEOUT_SECONDS: ${TUSHARE_TIMEOUT_SECONDS:-30}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      ADMIN_SECRET: ${ADMIN_SECRET:?set ADMIN_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RECHARGE_CODE_SECRET: ${RECHARGE_CODE_SECRET:?set RECHARGE_CODE_SECRET in .env}
+    command: >
+      sh -c "alembic upgrade head &&
+      gunicorn app.main:app
+      -k uvicorn.workers.UvicornWorker
+      --bind 0.0.0.0:8000
+      --workers ${WEB_CONCURRENCY:-2}
+      --timeout 120
+      --access-logfile -
+      --error-logfile -"
+    ports:
+      - "8080:8000"
+    networks:
+      - ashare_internal
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).read()\"",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ashare-ai-celery-worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      APP_NAME: "${APP_NAME:-AshareScore｜A股数据评分看板}"
+      APP_DESCRIPTION: "${APP_DESCRIPTION:-专业 A股数据评分与量化指标看板，仅提供数据展示、指标计算和数值参考，不构成投资建议。}"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CORS_ORIGINS: '${CORS_ORIGINS:-["https://asharescore.cn","https://www.asharescore.cn"]}'
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ashare}:${POSTGRES_PASSWORD:-change-this-db-password}@db:5432/${POSTGRES_DB:-ashare_ai}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      TUSHARE_TOKEN: ${TUSHARE_TOKEN:?set TUSHARE_TOKEN in .env}
+      TUSHARE_TIMEOUT_SECONDS: ${TUSHARE_TIMEOUT_SECONDS:-30}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY in .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      ADMIN_SECRET: ${ADMIN_SECRET:?set ADMIN_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RECHARGE_CODE_SECRET: ${RECHARGE_CODE_SECRET:?set RECHARGE_CODE_SECRET in .env}
+    command: celery -A app.worker.celery_app.celery_app worker --loglevel=INFO --concurrency=${CELERY_CONCURRENCY:-2}
+    networks:
+      - ashare_internal
+
+  db:
+    image: postgres:16-alpine
+    container_name: ashare-ai-db
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_DB: ${POSTGRES_DB:-ashare_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-ashare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-db-password}
+    volumes:
+      - ashare_postgres_data:/var/lib/postgresql/data
+    networks:
+      - ashare_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ashare} -d ${POSTGRES_DB:-ashare_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ashare-ai-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - ashare_redis_data:/data
+    networks:
+      - ashare_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ashare_postgres_data:
+  ashare_redis_data:
+
+networks:
+  ashare_internal:
+    name: ashare_ai_internal
+    driver: bridge

@@ -1,0 +1,10 @@
+{
+  "name": "AshareScore｜A股数据评分看板",
+  "short_name": "AshareScore",
+  "description": "专业 A股数据评分与量化指标看板，仅提供数据展示、指标计算和数值参考，不构成投资建议。",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0B1020",
+  "icons": []
+}

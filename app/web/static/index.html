@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AshareScore｜A股数据评分看板</title>
+    <meta
+      name="description"
+      content="专业 A股数据评分与量化指标看板，仅提供数据展示、指标计算和数值参考，不构成投资建议。"
+    />
+    <meta name="application-name" content="AshareScore" />
+    <link rel="manifest" href="/static/manifest.json" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">A</div>
+          <div>
+            <div class="brand-title">AshareScore</div>
+            <div class="brand-subtitle">A股数据评分看板</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-route="dashboard">首页总览</button>
+          <button class="nav-item" data-route="stocks">股票搜索</button>
+          <button class="nav-item" data-route="watchlist">自选排行</button>
+          <button class="nav-item" data-route="data-status">数据与模型状态</button>
+          <button class="nav-item" data-route="recharge">充值</button>
+          <button class="nav-item admin-only hidden" data-route="local-admin">管理后台</button>
+        </nav>
+        <div class="sidebar-foot">
+          <a href="/docs" target="_blank">接口文档</a>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">首页总览</h1>
+            <p id="page-subtitle">查看账号状态和数据概况</p>
+          </div>
+          <div class="session">
+            <span id="session-label">未登录</span>
+            <button id="theme-toggle" class="ghost icon-button" type="button" title="切换主题">月</button>
+            <button id="logout-button" class="ghost hidden">退出</button>
+          </div>
+        </header>
+
+        <section id="auth-view" class="auth-grid">
+          <div class="panel account-card">
+            <div class="account-head">
+              <div>
+                <h2>AshareScore 账户</h2>
+                <p class="muted">登录、注册和充值码兑换集中在这里处理。</p>
+              </div>
+              <span id="account-status" class="badge">未登录</span>
+            </div>
+            <div class="account-tabs" role="tablist" aria-label="账户操作">
+              <button class="account-tab active" type="button" data-account-tab="login">登录</button>
+              <button class="account-tab" type="button" data-account-tab="register">注册</button>
+              <button class="account-tab" type="button" data-account-tab="redeem">充值码激活 / 兑换</button>
+            </div>
+
+            <form id="login-form" class="account-pane active" data-account-pane="login">
+              <label for="login-account">账号</label>
+              <input id="login-account" name="account" autocomplete="username" placeholder="邮箱或用户名" required />
+              <label for="login-password">密码</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+              <p id="login-message" class="form-message"></p>
+              <button type="submit">登录</button>
+            </form>
+
+            <form id="register-form" class="account-pane" data-account-pane="register">
+              <div class="risk-box">
+                <strong>金融交易风险提示</strong>
+                <p>本平台仅提供数据展示、指标计算和研究辅助服务，不构成任何证券投资建议。</p>
+              </div>
+              <label for="register-email">邮箱</label>
+              <input id="register-email" name="email" type="email" autocomplete="email" required />
+              <label for="register-username">用户名</label>
+              <input id="register-username" name="username" autocomplete="username" required />
+              <label for="register-password">密码</label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              <label class="check-row">
+                <input id="register-risk" name="risk_acknowledged" type="checkbox" />
+                <span>我已阅读并理解风险提示、用户协议、隐私政策和免责声明。</span>
+              </label>
+              <p id="register-message" class="form-message"></p>
+              <button type="submit">创建账号</button>
+            </form>
+
+            <form id="account-redeem-form" class="account-pane" data-account-pane="redeem">
+              <div class="risk-box">
+                <strong>兑换前确认</strong>
+                <p>输入充值码，激活数据看板、指标计算和模型评分功能的使用权限。</p>
+              </div>
+              <label for="account-redeem-code">充值码</label>
+              <input id="account-redeem-code" name="code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required />
+              <label class="check-row">
+                <input id="account-redeem-risk" name="risk_acknowledged" type="checkbox" />
+                <span>我确认理解：本平台仅提供数据展示、指标计算和研究辅助服务，不构成任何证券投资建议。</span>
+              </label>
+              <p id="redeem-message" class="form-message" data-redeem-message></p>
+              <button type="submit">兑换充值码</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="workspace" class="workspace hidden">
+          <div id="dashboard-page" class="page active">
+            <div class="metrics">
+              <div class="metric">
+                <span>账号</span>
+                <strong id="metric-user">-</strong>
+              </div>
+              <div class="metric">
+                <span>会员状态</span>
+                <strong id="metric-subscription">-</strong>
+              </div>
+              <div class="metric">
+                <span>模型覆盖股票</span>
+                <strong>5525</strong>
+              </div>
+              <div class="metric">
+                <span>自选股</span>
+                <strong id="metric-watchlist">-</strong>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>今日数据工作区</h2>
+              <p class="muted">本平台只提供数据参考、模型评分与指标观察，不构成投资建议。</p>
+              <div class="quick-actions">
+                <button data-route="stocks">股票搜索</button>
+                <button data-route="watchlist">查看自选排行</button>
+                <button data-route="recharge">兑换充值码</button>
+              </div>
+            </div>
+            <div class="dashboard-grid">
+              <section class="panel">
+                <h2>评分说明 <span class="help" title="系统输出是数据观察，不代表交易指令，也不承诺未来表现。">?</span></h2>
+                <p class="muted">系统输出是数据观察，不是证券投资建议。短线情绪强不代表可进行交易操作，风险健康低需要谨慎观察。</p>
+              </section>
+              <section class="panel">
+                <h2>数据源说明 <span class="help" title="当前版本以本地行情快照、历史行情和可计算指标为主，不代表实时盘口。">?</span></h2>
+                <p class="muted">分析接口读取本地行情快照、日线行情、股票基础信息和可推导指标，数据可能存在延迟。</p>
+              </section>
+            </div>
+          </div>
+
+          <div id="stocks-page" class="page">
+            <div class="toolbar">
+              <input id="stock-query" placeholder="搜索代码或名称，例如 600519、平安银行" />
+              <button id="search-stocks">搜索</button>
+            </div>
+            <div class="stocks-layout">
+              <div class="stock-results-panel">
+                <div id="stocks-pagination-top" class="pagination-bar"></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>代码</th>
+                        <th>名称</th>
+                        <th>地区</th>
+                        <th>行业</th>
+                        <th>市场</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="stocks-body"></tbody>
+                  </table>
+                </div>
+                <div id="stocks-cards" class="mobile-cards"></div>
+                <div id="stocks-pagination-bottom" class="pagination-bar"></div>
+              </div>
+              <aside id="analysis-panel" class="panel analysis-panel">
+                <h2>股票评分</h2>
+                <p class="muted">请选择一只股票进行分析。</p>
+              </aside>
+            </div>
+          </div>
+
+          <div id="data-status-page" class="page">
+            <section class="panel">
+              <h2>数据与模型状态</h2>
+              <p class="muted">本平台基于本地行情快照、历史行情和模型计算结果展示数据。数据可能存在延迟，不代表实时盘口。</p>
+              <div id="data-model-status" class="score-grid">
+                <div><span>数据源</span><strong>加载中</strong></div>
+                <div><span>本地快照</span><strong>-</strong></div>
+                <div><span>实时状态</span><strong>-</strong></div>
+                <div><span>最新数据日期</span><strong>-</strong></div>
+              </div>
+              <div class="guidance-grid">
+                <article>
+                  <h3>当前稳定支持 <span class="help" title="仅展示当前数据源和本地表结构能稳定支撑的指标。">?</span></h3>
+                  <p>日线行情、股票基础信息、daily_basic 估值数据、最近报告期财务成长指标、涨停状态推导、一字涨停推导、连板高度推导、放量 / 缩量推导、换手水平推导、异常波动推导、流动性状态推导、MA 均线类指标、RSI 类技术指标（历史数据充足时）、120 日 / 250 日长期趋势（历史数据充足时）。</p>
+                </article>
+                <article>
+                  <h3>当前暂不强行展示 <span class="help" title="这些指标需要盘中或盘口数据支持。">?</span></h3>
+                  <p>触板、封板、炸板、开板次数、封单强度、盘口资金强度、主动买卖强度、盘中涨停回落、尾盘资金异动、Level-2 盘口特征。该指标需要盘中或盘口数据支持，当前版本暂不展示。</p>
+                </article>
+                <article>
+                  <h3>评分机制说明</h3>
+                  <p>评分综合观察趋势、动量、风险、流动性、短线情绪和数据可信度等特征。系统不暴露核心算法公式，不输出收益承诺。数据可信度用于提示数据完整性和时效性。</p>
+                </article>
+                <article>
+                  <h3>风险提示</h3>
+                  <p>风险健康低需要谨慎观察。短线情绪强只表示历史行情和推导指标出现活跃特征，不代表后续表现。所有评分仅用于数据观察和研究辅助。</p>
+                </article>
+              </div>
+              <details id="admin-data-model-status" class="admin-only hidden admin-status-details">
+                <summary>管理员技术状态</summary>
+                <div id="admin-data-model-status-body" class="score-grid"></div>
+              </details>
+              <p class="disclaimer">本平台仅提供数据展示、指标计算和研究辅助服务，不构成任何证券投资建议。</p>
+            </section>
+          </div>
+
+          <div id="watchlist-page" class="page">
+            <div class="watchlist-grid">
+              <details class="panel watchlist-manager">
+                <summary>添加自选股</summary>
+                <form id="watchlist-form" class="inline-form">
+                  <div class="suggest-field">
+                    <input id="watchlist-code" name="ts_code" placeholder="输入代码或名称，例如 600519、茅台、平安银行" autocomplete="off" required />
+                    <div id="watchlist-suggestions" class="suggestions hidden"></div>
+                  </div>
+                  <input id="watchlist-note" name="note" placeholder="备注，可选" />
+                  <button type="submit">加入</button>
+                </form>
+              </details>
+
+              <div class="ranking-layout">
+                <section class="panel">
+                <div class="section-head">
+                  <div>
+                    <h2>评分排行</h2>
+                    <p class="muted">盘中读取本地数据；建议收盘后更新一次，次日开盘前仅在需要补漏时再更新。</p>
+                  </div>
+                  <div class="section-actions">
+                    <button id="sync-watchlist-data" class="fit secondary member-only hidden" type="button" data-default-label="更新自选数据">更新自选数据</button>
+                    <button id="refresh-rankings" class="fit">刷新排行</button>
+                  </div>
+                </div>
+                <div id="rankings-meta" class="status-note"></div>
+                <div class="table-wrap compact-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>排名</th>
+                        <th>代码</th>
+                        <th>名称</th>
+                        <th>行情日期</th>
+                        <th>评分</th>
+                        <th>评级</th>
+                        <th>观察标签</th>
+                        <th>连板</th>
+                        <th>观察结论</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rankings-body"></tbody>
+                  </table>
+                </div>
+                <div id="rankings-cards" class="mobile-cards"></div>
+                </section>
+
+                <aside id="watchlist-analysis-panel" class="panel analysis-panel">
+                  <h2>个股分析</h2>
+                  <p class="muted">在评分排行里点击“分析”，结果会直接显示在这里。</p>
+                </aside>
+              </div>
+            </div>
+          </div>
+
+          <div id="recharge-page" class="page">
+            <form id="redeem-form" class="panel narrow">
+              <h2>兑换充值码</h2>
+              <div class="risk-box">
+                <strong>重要提示</strong>
+                <p>
+                  充值或激活会员权限仅代表获得数据看板、指标计算和模型评分功能的使用权限。
+                  本平台不提供证券投资咨询、交易指导或收益承诺服务。
+                </p>
+              </div>
+              <label for="redeem-code">充值码</label>
+              <input id="redeem-code" name="code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required />
+              <label class="check-row">
+                <input id="redeem-risk" name="risk_acknowledged" type="checkbox" />
+                <span>我确认理解：本平台仅提供数据参考，不构成投资建议，投资风险由本人自行承担。</span>
+              </label>
+              <p id="page-redeem-message" class="form-message" data-redeem-message></p>
+              <button type="submit">兑换</button>
+            </form>
+          </div>
+
+          <div id="local-admin-page" class="page">
+            <div class="admin-grid">
+              <section class="panel admin-wide">
+                <div class="section-head">
+                  <div>
+                    <h2>数据同步中心</h2>
+                    <p class="muted">仅管理员可见。这里的快照刷新只读取当前本地日线数据，不触发全市场同步。</p>
+                  </div>
+                </div>
+                <div class="admin-actions">
+                  <button id="admin-sync-watchlist" class="ghost fit" type="button">同步当前自选池日线数据</button>
+                  <button id="refresh-ranking-snapshot" class="fit" type="button">刷新当前排行快照</button>
+                  <button id="refresh-data-diagnostics" class="ghost fit" type="button">查看数据源诊断</button>
+                </div>
+                <div id="data-sync-center-status" class="score-grid"></div>
+              </section>
+
+              <section class="panel">
+                <h2>后台总览</h2>
+                <div id="admin-overview" class="score-grid">
+                  <div><span>用户总数</span><strong>-</strong></div>
+                  <div><span>会员用户</span><strong>-</strong></div>
+                  <div><span>已生成码</span><strong>-</strong></div>
+                  <div><span>未使用码</span><strong>-</strong></div>
+                </div>
+              </section>
+
+              <form id="create-codes-form" class="panel">
+                <h2>生成充值码</h2>
+                <label for="duration-days">时长</label>
+                <select id="duration-days" name="duration_days">
+                  <option value="3">3 天试用</option>
+                  <option value="30">1 个月</option>
+                  <option value="90">3 个月</option>
+                  <option value="180">6 个月</option>
+                </select>
+                <label for="code-count">数量</label>
+                <input id="code-count" name="count" type="number" value="1" min="1" max="100" />
+                <label for="code-note">备注</label>
+                <input id="code-note" name="note" placeholder="例如 2026-06 活动批次" />
+                <button type="submit">生成</button>
+                <textarea id="generated-codes" readonly placeholder="生成的完整充值码只在这里显示，请及时复制"></textarea>
+                <button id="copy-generated-codes" class="ghost" type="button">复制充值码</button>
+              </form>
+
+              <section class="panel admin-wide">
+                <div class="section-head">
+                  <div>
+                    <h2>充值码管理</h2>
+                    <p class="muted">历史列表只显示码段、状态和使用人，完整码仅在生成时展示。</p>
+                  </div>
+                  <button id="refresh-admin-codes" class="fit" type="button">刷新</button>
+                </div>
+                <div class="table-wrap compact-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>码段</th>
+                        <th>时长</th>
+                        <th>状态</th>
+                        <th>使用人</th>
+                        <th>创建时间</th>
+                        <th>使用时间</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-codes-body"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="panel admin-wide">
+                <div class="section-head">
+                  <div>
+                    <h2>用户管理</h2>
+                    <p class="muted">查看用户角色、会员状态和风险确认记录。</p>
+                  </div>
+                  <button id="refresh-admin-users" class="fit" type="button">刷新</button>
+                </div>
+                <div class="table-wrap compact-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>用户</th>
+                        <th>角色</th>
+                        <th>会员</th>
+                        <th>到期时间</th>
+                        <th>风险确认</th>
+                        <th>最近登录</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-users-body"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+        <footer class="site-footer">
+          <div>
+            <a href="/terms" target="_blank">用户协议</a>
+            <a href="/privacy" target="_blank">隐私政策</a>
+            <a href="/disclaimer" target="_blank">免责声明</a>
+            <a href="/risk-disclosure" target="_blank">金融交易风险提示</a>
+            <a href="/data-sources" target="_blank">数据源说明</a>
+            <a href="/score-methodology" target="_blank">评分说明</a>
+          </div>
+          <p>ICP备案号：待备案 · 公安备案号：待备案</p>
+          <p>本平台仅提供数据展示、指标计算与研究辅助服务，不构成任何证券投资建议。市场有风险，投资需谨慎。</p>
+        </footer>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="sheet-backdrop" class="sheet-backdrop hidden"></div>
+    <aside id="paywall-drawer" class="paywall-drawer hidden" aria-label="会员解锁">
+      <div class="sheet-handle"></div>
+      <div class="section-head">
+        <div>
+          <h2>会员解锁</h2>
+          <p class="muted">输入充值码，解锁完整模型评分、短线情绪观察、风险排雷、排行榜和批量分析功能。</p>
+        </div>
+        <button id="close-paywall" class="ghost icon-button" type="button" title="关闭">×</button>
+      </div>
+      <div class="risk-box">
+        <strong>风险确认</strong>
+        <p>本平台仅提供数据展示、指标计算和研究辅助服务，不构成任何证券投资建议。</p>
+      </div>
+      <form id="paywall-redeem-form">
+        <label for="paywall-redeem-code">充值码</label>
+        <input id="paywall-redeem-code" name="code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required />
+        <label class="check-row">
+          <input id="paywall-redeem-risk" name="risk_acknowledged" type="checkbox" />
+          <span>我已理解风险提示并确认继续兑换。</span>
+        </label>
+        <p id="paywall-redeem-message" class="form-message" data-redeem-message></p>
+        <button type="submit">兑换并解锁</button>
+      </form>
+    </aside>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

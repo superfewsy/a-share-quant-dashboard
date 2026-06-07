@@ -1,0 +1,86 @@
+# Environment variables and secrets
+.env
+.env.*
+*.env
+!.env.example
+config.local.*
+secrets.*
+credentials.*
+.secrets/
+secrets/
+credentials/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Python environments and caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node and build outputs
+node_modules/
+dist/
+build/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs and caches
+*.log
+logs/
+cache/
+.cache/
+data/cache/
+
+# Databases, backups, and exported data
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.bak
+*.backup
+*.dump
+backup/
+backups/
+database_backups/
+postgres_data/
+*.csv
+*.xlsx
+*.parquet
+*.feather
+*.jsonl
+trading_journal.csv
+portfolio_positions.csv
+/recharge_codes.*
+/trading_records.*
+/trade_history.*
+/orders.*
+/positions.*
+data/recharge_codes.*
+data/trading_records.*
+data/trade_history.*
+data/orders.*
+data/positions.*
+user_data/
+uploads/
+downloads/
+
+# Release archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
